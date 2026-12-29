@@ -1,4 +1,6 @@
 const cp=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const bar=(a,b,v)=>`<div class="bal"><span>${esc(a)}</span><i><b style="left:${Math.round(4+v*92)}%"></b></i><span>${esc(b)}</span></div>`;
-const bal=p=>{const x=FK[p.f].ax;return `<div class="bals"><p class="pch">Balance</p>${bar(x[0][0],x[1][0],p.mx)}${bar(x[2][0],x[3][0],p.my)}${bar('Light','Bold',(p.s-1)/2)}<p class="pcwhen">${p.tod.map(cp).join(' · ')} &nbsp;|&nbsp; ${p.se.map(cp).join(', ')}</p></div>`};
+const bal=p=>{const x=FK[p.f].ax;return `<div class="bals"><p class="pch">Balance</p>${bar(x[0][0],x[1][0],(p.mx+.86)/1.72)}${bar(x[2][0],x[3][0],(p.my+.86)/1.72)}${bar('Light','Bold',(p.s-1)/2)}<p class="pcwhen">${p.tod.map(cp).join(' · ')} &nbsp;|&nbsp; ${p.se.map(cp).join(', ')}</p></div>`};
 let LIM=24;const PRS=['','Under $60','Up to $120','Luxury'];
+document.addEventListener('click',ev=>{const o=ev.target.closest('.pcopen'),x=ev.target.closest('.pcx');if(!o&&!x)return;const c=ev.target.closest('.pc'),ov=c.querySelector('.pcover'),b=c.querySelector('.pcopen');if(o){document.querySelectorAll('.pc .pcover:not([hidden])').forEach(e=>{e.hidden=true;e.closest('.pc').querySelector('.pcopen').setAttribute('aria-expanded','false')});ov.hidden=false;b.setAttribute('aria-expanded','true');ov.querySelector('.pcx').focus()}else{ov.hidden=true;b.setAttribute('aria-expanded','false');b.focus()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const ov=document.querySelector('.pc .pcover:not([hidden])');if(ov)ov.querySelector('.pcx').click()}});
