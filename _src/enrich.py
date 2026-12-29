@@ -101,3 +101,11 @@ for p in data:
 BRANDS = {}
 for p in data: BRANDS.setdefault(p['b'], []).append(p['id'])
 BRAND_PAGES = {b: ids for b, ids in BRANDS.items() if len(ids) >= 2}
+
+# one-line card tagline: two key notes + a mood
+MOOD = {('sweet',1):'soft and sweet',('sweet',2):'warm and cosy',('sweet',3):'rich and glowing',
+        ('fresh',1):'light and airy',('fresh',2):'clean and bright',('fresh',3):'crisp and bold'}
+for p in data:
+    ns = [n for n in p['notes'] if len(n) < 18][:2] or p['notes'][:2]
+    a = ns[0].capitalize(); b = ns[1].lower() if len(ns) > 1 else ''
+    p['tag'] = (f"{a} & {b}, " if b else f"{a}, ") + MOOD.get((p['t'], p['s']), 'easy to wear')

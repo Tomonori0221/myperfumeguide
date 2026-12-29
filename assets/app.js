@@ -47,7 +47,15 @@ const STR=['','light','moderate','bold'];
 const PR=['','under $60','up to $120','luxury'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const bottle=(p,css)=>`<svg viewBox="0 0 120 170" aria-hidden="true" style="${css}"><rect x="16" y="46" width="88" height="118" rx="4" fill="${COL[p.f]}" opacity=".75"/><rect x="24" y="54" width="8" height="102" fill="#fff" opacity=".25"/><rect x="42" y="14" width="36" height="34" fill="#C9A96E"/><rect x="34" y="104" width="52" height="1.5" fill="#fff" opacity=".8"/><circle cx="92" cy="60" r="6" fill="${TC[p.t]}"/></svg>`;
+const SHAPES=[
+ {cap:[46,20,28,26],neck:[52,44,16,10],body:'<rect x="20" y="54" width="80" height="104" rx="12"/>',hl:'M30 66 V146'},
+ {cap:[48,30,24,22],neck:[53,50,14,10],body:'<circle cx="60" cy="110" r="48"/>',hl:'M28 92 A36 36 0 0 1 48 70'},
+ {cap:[44,10,32,30],neck:[52,38,16,8],body:'<rect x="32" y="46" width="56" height="112" rx="9"/>',hl:'M41 58 V146'},
+ {cap:[42,22,36,24],neck:[51,44,18,10],body:'<path d="M30 54 H90 L104 70 V146 Q104 158 92 158 H28 Q16 158 16 146 V70 Z"/>',hl:'M28 72 V144'}];
+let BID=0;
+const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const bottle=(p,css)=>{const s=SHAPES[hsh(p.n+p.b)%4],c=COL[p.f],id='g'+(BID++),[cx,cy,cw,ch]=s.cap,[nx,ny,nw,nh]=s.neck;
+return `<svg viewBox="0 0 120 170" aria-hidden="true" style="${css}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}"/></linearGradient><linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#8A6A3A"/><stop offset=".35" stop-color="#E9D3A4"/><stop offset=".6" stop-color="#C29A5C"/><stop offset="1" stop-color="#7A5A2E"/></linearGradient></defs><ellipse cx="60" cy="162" rx="44" ry="4.5" fill="#2B2320" opacity=".10"/><g fill="url(#${id})" stroke="#fff" stroke-opacity=".8" stroke-width="1.5">${s.body}</g><path d="${s.hl}" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" fill="#D9C7A6"/><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="3" fill="url(#${id}c)"/><rect x="44" y="106" width="32" height="18" rx="2" fill="#fff" opacity=".6"/></svg>`};
 // Real product images: set p.img to a licensed image URL (from the shop's affiliate product feed) and it replaces the drawn bottle.
 const pic=(p,css)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.b+' '+p.n)}" loading="lazy">`:bottle(p,css);
 const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom'};
@@ -252,13 +260,18 @@ const meteor=setInterval(()=>{if(!live()||Math.random()<.45)return;const W=mapsv
 const fb=document.getElementById('fBrand');
 [...new Set(P.map(p=>p.b))].sort((a,b)=>a.localeCompare(b)).forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;fb.appendChild(o)});
 const F=['fQ','fFam','fTaste','fPrice','fBrand','fSort'].map(id=>document.getElementById(id));
-function drawList(){
+const cp=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const bar=(a,b,v)=>`<div class="bal"><span>${esc(a)}</span><i><b style="left:${Math.round(4+v*92)}%"></b></i><span>${esc(b)}</span></div>`;
+const bal=p=>{const x=FK[p.f].ax;return `<div class="bals"><p class="pch">Balance</p>${bar(x[0][0],x[1][0],p.mx)}${bar(x[2][0],x[3][0],p.my)}${bar('Light','Bold',(p.s-1)/2)}<p class="pcwhen">${p.tod.map(cp).join(' · ')} &nbsp;|&nbsp; ${p.se.map(cp).join(', ')}</p></div>`};
+let LIM=24;const PRS=['','Under $60','Up to $120','Luxury'];
+function drawList(keep){if(!keep)LIM=24;
  const [q,fam,tas,pr,br,so]=F.map(e=>e.value);const ql=q.trim().toLowerCase();
  let l=P.filter(p=>(!fam||p.f===fam)&&(!tas||p.t===tas)&&(!pr||p.p===+pr)&&(!br||p.b===br)&&(!ql||(p.n+' '+p.b+' '+p.notes.join(' ')).toLowerCase().includes(ql)));
  const by={pa:(a,b)=>a.p-b.p||a.n.localeCompare(b.n),pd:(a,b)=>b.p-a.p||a.n.localeCompare(b.n),b:(a,b)=>a.b.localeCompare(b.b)||a.n.localeCompare(b.n),n:(a,b)=>a.n.localeCompare(b.n),s:(a,b)=>a.s-b.s||a.n.localeCompare(b.n),sw:(a,b)=>(b.t==='sweet')-(a.t==='sweet')||b.s-a.s||a.n.localeCompare(b.n),fr:(a,b)=>(b.t==='fresh')-(a.t==='fresh')||a.s-b.s||a.n.localeCompare(b.n),f:(a,b)=>FK[a.f].i-FK[b.f].i||a.n.localeCompare(b.n)}[so];
  l.sort(by);
  document.getElementById('count').textContent=`Showing ${l.length} of ${P.length}`;
- document.getElementById('rows').innerHTML=l.length?l.map(p=>`<tr><td data-l="Perfume">${p.pg?`<a class="nm" href="${page(p)}">${esc(p.n)}</a>`:`<strong>${esc(p.n)}</strong>`}<span class="kn">${join(p.notes.slice(0,5))}</span></td><td data-l="Brand">${esc(p.b)}</td><td data-l="Family"><span class="sw" style="background:${COL[p.f]}"></span>${esc(famName(p.f))}</td><td data-l="Taste"><span class="sw" style="background:${TC[p.t]}"></span>${cap(p.t)}</td><td data-l="Strength">${STR[p.s]}</td><td data-l="Price">${PR[p.p]}</td><td data-l=""><a href="${link(p)}" target="_blank" rel="sponsored noopener">Check price →</a></td></tr>`).join(''):`<tr><td colspan="7">No perfumes match. Try another note or clear a filter.</td></tr>`;
+ document.getElementById('rows').innerHTML=l.length?l.slice(0,LIM).map(p=>{const u=p.pg?page(p):link(p),ext=p.pg?'':' target="_blank" rel="sponsored noopener"';return `<article class="pc"><a class="pcimg" href="${u}"${ext} tabindex="-1" aria-hidden="true">${pic(p,'width:58%;height:auto')}</a><div class="pcb"><p class="pcbr">${esc(p.b)}</p><h3><a href="${u}"${ext}>${esc(p.n)}</a></h3><p class="pctag">${esc(p.tag)}</p><details class="pcd"><summary>Details</summary>${pyramid(p)}${bal(p)}${p.pg?`<a class="pcfull" href="${page(p)}">Full page →</a>`:''}</details><a class="pcbuy" href="${link(p)}" target="_blank" rel="sponsored noopener">Check price</a></div></article>`}).join('')+(l.length>LIM?`<p class="more-wrap"><button class="ghost" id="morebtn">Show more</button></p>`:''):`<p>No perfumes match. Try another note or clear a filter.</p>`;
+ const mb=document.getElementById('morebtn');if(mb)mb.onclick=()=>{LIM+=24;drawList(true)};
 }
 F.forEach(e=>e.addEventListener(e.tagName==='INPUT'?'input':'change',drawList));
 

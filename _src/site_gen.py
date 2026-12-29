@@ -32,7 +32,7 @@ SC = {'floral': '#F7A8C4', 'amber': '#FFB36B', 'woody': '#D9B48A', 'aromatic': '
 DEEP = {'floral': '#B23A60', 'amber': '#B8641E', 'woody': '#7A5230', 'aromatic': '#6A5AB8', 'citrus': '#B8961A', 'aquatic': '#2A7480', 'green': '#3E8A4A', 'fruity': '#C0484A'}
 FN = {'floral': 'Floral', 'amber': 'Amber (Oriental)', 'woody': 'Woody', 'aromatic': 'Aromatic', 'citrus': 'Citrus', 'aquatic': 'Aquatic', 'green': 'Green', 'fruity': 'Fruity'}
 AXES = json.load(open(os.path.join(BUILD, 'axes.json')))
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">'
+FONTS = ''  # fonts are self-hosted in assets/fonts (SIL OFL)
 
 def buy_url(p, extra=''):
     from urllib.parse import quote, quote_plus
@@ -88,7 +88,7 @@ td a.nm:hover{text-decoration:underline}
 .band .pyr span{color:var(--ink)}
 .band .cta{background:var(--gold);color:#171513}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.facts em{font-style:normal;font-size:13px;padding:6px 11px;border:1px solid #3A332D;color:#E6DFD6}
+.facts em{font-style:normal;font-size:13px;padding:6px 12px}
 .ppsec{max-width:1180px;margin:0 auto;padding:56px 20px 8px}
 .ppsec h2{font-size:clamp(32px,4vw,44px);margin-bottom:18px}
 .minimap{background:radial-gradient(ellipse at 30% 20%,#1B2550 0%,#0B1026 55%,#05070F 100%);border-radius:2px;overflow:hidden}
@@ -131,7 +131,7 @@ pre.embed{white-space:pre-wrap;word-break:break-all;background:var(--panel);bord
 .minimap{margin-top:14px}
 @media(max-width:640px){.cmp{font-size:13px}.cmp thead th{font-size:18px}}
 """
-CSS = BASE + css + EXTRA 
+CSS = BASE + css + EXTRA + open(os.path.join(BUILD, 'design.css'), encoding='utf-8').read()
 
 # ---------- shared pieces ----------
 def head(title, desc, path, extra=''):
@@ -147,7 +147,7 @@ def head(title, desc, path, extra=''):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
-{FONTS}
+<link rel="preload" href="{'../' * path.count('/')}assets/fonts/bodoni-moda-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{'../' * path.count('/')}assets/style.css">
 {extra}
 </head>
@@ -162,12 +162,22 @@ def footer(root):
     return f"""<footer><p style="margin:0;max-width:640px">Links to Sephora and Nordstrom are affiliate links: we may earn a commission if you buy, at no extra cost to you. Skin chemistry varies, so try a sample when you can. Price ranges are rough guides, not current prices. <a href="{root}about.html">About this site</a></p>
 <p style="margin:0;max-width:420px">Notes: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a> (CC BY 4.0) and, for Chanel, chanel.com. Descriptions, map positions and price ranges are ours.</p></footer>"""
 
+BSH = [((46,20,28,26),(52,44,16,10),'<rect x="20" y="54" width="80" height="104" rx="12"/>','M30 66 V146'),
+ ((48,30,24,22),(53,50,14,10),'<circle cx="60" cy="110" r="48"/>','M28 92 A36 36 0 0 1 48 70'),
+ ((44,10,32,30),(52,38,16,8),'<rect x="32" y="46" width="56" height="112" rx="9"/>','M41 58 V146'),
+ ((42,22,36,24),(51,44,18,10),'<path d="M30 54 H90 L104 70 V146 Q104 158 92 158 H28 Q16 158 16 146 V70 Z"/>','M28 72 V144')]
 def bottle_svg(p, w='min(100%,240px)'):
-    col = DEEP[p['f']]
-    tc = '#A86A12' if p['t'] == 'sweet' else '#2A7480'
     if p['img']:
         return f'<img src="{e(p["img"])}" alt="{e(p["b"]+" "+p["n"])}">'
-    return f'<svg viewBox="0 0 120 170" aria-hidden="true" style="width:{w};height:auto"><rect x="16" y="46" width="88" height="118" rx="4" fill="{col}" opacity=".7"/><rect x="24" y="54" width="8" height="102" fill="#fff" opacity=".25"/><rect x="42" y="14" width="36" height="34" fill="#C9A96E"/><rect x="34" y="104" width="52" height="1.5" fill="#fff" opacity=".8"/><circle cx="92" cy="60" r="6" fill="{tc}"/></svg>'
+    h = 0
+    for ch in p['n'] + p['b']:
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    (cx,cy,cw,chh),(nx,ny,nw,nh),body,hl = BSH[h % 4]
+    c = SC[p['f']]; i = 'b' + re.sub(r'[^a-z0-9]', '', p['id'] if 'id' in p else p['n'].lower())
+    return (f'<svg viewBox="0 0 120 170" aria-hidden="true" style="width:{w};height:auto"><defs><linearGradient id="{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="{c}" stop-opacity=".75"/><stop offset="1" stop-color="{c}"/></linearGradient>'
+            f'<linearGradient id="{i}c" x1="0" x2="1"><stop offset="0" stop-color="#8A6A3A"/><stop offset=".35" stop-color="#E9D3A4"/><stop offset=".6" stop-color="#C29A5C"/><stop offset="1" stop-color="#7A5A2E"/></linearGradient></defs>'
+            f'<ellipse cx="60" cy="162" rx="44" ry="4.5" fill="#2B2320" opacity=".10"/><g fill="url(#{i})" stroke="#fff" stroke-opacity=".8" stroke-width="1.5">{body}</g><path d="{hl}" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>'
+            f'<rect x="{nx}" y="{ny}" width="{nw}" height="{nh}" fill="#D9C7A6"/><rect x="{cx}" y="{cy}" width="{cw}" height="{chh}" rx="3" fill="url(#{i}c)"/><rect x="44" y="106" width="32" height="18" rx="2" fill="#fff" opacity=".6"/></svg>')
 
 def pyramid(p):
     j = lambda a: ', '.join(e(x) for x in a)
@@ -217,11 +227,17 @@ for sub in ('assets', 'perfumes', 'similar', 'compare', 'notes', 'best', 'brands
 for sub in ('assets', 'perfumes', 'compare', 'best', 'families'):
     os.makedirs(os.path.join(OUT, sub))
 open(OUT + '/assets/style.css', 'w', encoding='utf-8').write(CSS)
+shutil.copytree(os.path.join(BUILD, 'fonts'), OUT + '/assets/fonts', dirs_exist_ok=True)
 open(OUT + '/assets/data.js', 'w', encoding='utf-8').write('window.PERFUMES=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 # app.js from the prototype script, adapted for the long page
 js = open(os.path.join(BUILD, 'extract_js.js')).read()
 js = js.replace("const DATA=/*DATA*/[];", "const DATA=window.PERFUMES||[];")
+js = re.sub(r"const bottle=\(p,css\)=>`.*?`;\n", lambda m: open(os.path.join(BUILD,'bottle.js'),encoding='utf-8').read(), js, count=1, flags=re.S)
+CARD = '''document.getElementById('rows').innerHTML=l.length?l.slice(0,LIM).map(p=>{const u=p.pg?page(p):link(p),ext=p.pg?'':' target="_blank" rel="sponsored noopener"';return `<article class="pc"><a class="pcimg" href="${u}"${ext} tabindex="-1" aria-hidden="true">${pic(p,'width:58%;height:auto')}</a><div class="pcb"><p class="pcbr">${esc(p.b)}</p><h3><a href="${u}"${ext}>${esc(p.n)}</a></h3><p class="pctag">${esc(p.tag)}</p><details class="pcd"><summary>Details</summary>${pyramid(p)}${bal(p)}${p.pg?`<a class="pcfull" href="${page(p)}">Full page →</a>`:''}</details><a class="pcbuy" href="${link(p)}" target="_blank" rel="sponsored noopener">Check price</a></div></article>`}).join('')+(l.length>LIM?`<p class="more-wrap"><button class="ghost" id="morebtn">Show more</button></p>`:''):`<p>No perfumes match. Try another note or clear a filter.</p>`;
+ const mb=document.getElementById('morebtn');if(mb)mb.onclick=()=>{LIM+=24;drawList(true)};'''
+js = re.sub(r" document\.getElementById\('rows'\)\.innerHTML=.*?\n", lambda m: ' '+CARD+'\n', js, count=1, flags=re.S)
+js = js.replace("function drawList(){", open(os.path.join(BUILD,'balance.js'),encoding='utf-8').read()+"function drawList(keep){if(!keep)LIM=24;",1)
 js = js.replace("document.getElementById('cnt').textContent=P.length;", "const cntEl=document.getElementById('cnt');if(cntEl)cntEl.textContent=P.length;")
 js = js.replace(f"const TAG='yourtag-20';", f"const TAG='{TAG}';")
 # results: details links
@@ -249,17 +265,29 @@ open(OUT + '/assets/app.js', 'w', encoding='utf-8').write('{\n' + js + '\n}\n')
 
 # index
 tmpl = open(os.path.join(BUILD, 'template.html'), encoding='utf-8').read()
-hero = tmpl[tmpl.index('<section class="hero">'):tmpl.index('</section>', tmpl.index('<section class="hero">'))+10]
+IMG = 'https://images.unsplash.com/photo-1615108395437-df128ad79e80?auto=format&fit=crop&crop=entropy&q=72'
+hero = f'''<section class="hero2">
+<div>
+<p class="eyebrow">Free 1-minute perfume quiz</p>
+<h1>Find a perfume you'll <i>actually</i> wear.</h1>
+<p class="sub">Five quick choices, no jargon. We match you to one perfume to try first, show you its notes, and suggest two backups.</p>
+<div class="hcta"><a class="btn" href="#quiz">Take the quiz <span aria-hidden="true">→</span></a><a class="lnk" href="#map">Explore the scent map</a></div>
+<ul class="trust"><li>{len(data)} perfumes</li><li>8 scent families</li><li>No sign-up</li></ul>
+</div>
+<figure class="hpic"><img src="{IMG}&w=800&h=1000" srcset="{IMG}&w=560&h=700 560w, {IMG}&w=800&h=1000 800w, {IMG}&w=1120&h=1400 1120w" sizes="(max-width:820px) 420px, 45vw" width="800" height="1000" alt="A cut-glass perfume bottle with a ribbon, surrounded by peach blossoms" fetchpriority="high">
+<figcaption>Photo: <a href="https://unsplash.com/@30mshooter?utm_source=my_perfume_guide&utm_medium=referral" rel="noopener">Camille Paralisan</a> on <a href="https://unsplash.com/?utm_source=my_perfume_guide&utm_medium=referral" rel="noopener">Unsplash</a></figcaption></figure>
+</section>'''
 quiz = '<section id="quiz"><div class="qin"><div id="q"></div></div></section>'
 mapmarkup = tmpl[tmpl.index('<div class="mapgrid">'):tmpl.index('</section>', tmpl.index('<div class="mapgrid">'))]
 listmarkup = tmpl[tmpl.index('<div class="ctl">'):tmpl.index('</section>', tmpl.index('<div class="ctl">'))]
+listmarkup = re.sub(r'<table class="stack">.*?</table>', '<div id="rows" class="pgrid"></div>', listmarkup, flags=re.S)
 idx = head('My Perfume Guide · Find a perfume you\'ll actually wear',
            f'Answer five quick questions and get a perfume match with its notes. Explore {len(data)} fragrances across eight scent families on a star map, or filter by family, taste, price and brand.', '',
            f'<meta property="og:image" content="{SITE_URL}assets/og/home.png"><meta name="twitter:card" content="summary_large_image">' + f'<meta name="claude:search" content="A perfume finder website with {len(data)} real fragrances in eight scent families. Visitors take a five-question quiz for a match, open a night-sky wheel of families that zooms into each family\'s own star map with its own two axes, and filter a list that links to a page per perfume with its notes. Black, ivory and gold fragrance-house styling.">')
-idx += header('') + f'<p class="small" style="margin:12px 0 0">{len(data)} perfumes · prices are rough ranges</p>\n</div>\n<div class="wrap" id="finder">\n' + hero + '\n</div></div>\n'
+idx += header('') + '\n</div>\n<div class="wrap" id="finder">\n' + hero + '\n</div></div>\n'
 idx += quiz + '\n<section id="res" class="res" hidden></section>\n'
-idx += f'<section id="map"><div id="maphead"><div class="sechead reveal"><h2>The scent map</h2><p>Eight scent families, each a constellation. Open one to see its own star map, then zoom in and the names appear.</p></div></div>\n<div id="mapsec">{mapmarkup}</div></section>\n'
-idx += f'<section id="all"><div class="sechead reveal"><h2>All perfumes</h2><p>Search by name or note, then filter and sort. Tap a name for its full page.</p></div><div class="sec" style="padding-top:20px">{listmarkup}</div></section>\n'
+idx += f'<section id="map"><div id="maphead"><div class="sechead reveal"><h2>The scent map</h2><p>Tap a family to open its stars.</p></div></div>\n<div id="mapsec">{mapmarkup}</div></section>\n'
+idx += f'<section id="all"><div class="sechead reveal"><h2>All perfumes</h2></div><div class="sec" style="padding-top:20px">{listmarkup}</div></section>\n'
 idx += footer('') + '\n<script src="assets/data.js"></script>\n<script src="assets/app.js"></script>\n</body>\n</html>\n'
 open(OUT + '/index.html', 'w', encoding='utf-8').write(idx)
 
