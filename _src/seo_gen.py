@@ -129,7 +129,7 @@ def og_png(name, title, sub, svg_inner_fn):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0B1026"/>'
            f'<g transform="translate({1200-w*sc:.1f},{(630-h*sc)/2:.1f}) scale({sc:.4f})">{body}</g>'
            f'<rect width="470" height="630" fill="#0B1026" opacity=".86"/>'
-           f'<text x="48" y="92" font-family="Inter,sans-serif" font-size="24" letter-spacing="4" fill="#C9A96E">SCENT COMPASS</text>'
+           f'<text x="48" y="92" font-family="Inter,sans-serif" font-size="24" letter-spacing="4" fill="#C9A96E">MY PERFUME GUIDE</text>'
            + ''.join(f'<text x="48" y="{200+i*70}" font-family="Georgia,serif" font-style="italic" font-size="58" fill="#F3ECE4">{e(line)}</text>' for i, line in enumerate(wrap(title, 15)[:3]))
            + f'<text x="48" y="560" font-family="Inter,sans-serif" font-size="26" fill="#C9C3DC">{e(sub)}</text></svg>')
     cairosvg.svg2png(bytestring=svg.encode('utf-8'), write_to=f'{OUT}/assets/og/{name}.png')

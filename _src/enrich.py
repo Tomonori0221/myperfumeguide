@@ -41,9 +41,10 @@ def suits(p):
     when = 'day and evening' if ('day' in tod and 'evening' in tod) else 'daytime' if 'day' in tod else 'evenings'
     seas = 'all year' if len(se) >= 3 else ' and '.join(se) if se else 'any season'
     xs, ys = lean(p)
-    like = ' '.join(w.lower() for w in (xs, ys) if w) or 'balanced'
+    ws = [w.lower() for w in (xs, ys) if w]
+    lead = (f"{FNAME[p['f']].lower()} scents: {', '.join(ws)}") if ws else f"balanced {FNAME[p['f']].lower()} scents"
     reach = {1: 'It stays close to the skin, so it suits the office and warm days.', 2: 'It is noticeable without filling the room.', 3: 'It projects and lasts, so one or two sprays are enough.'}[p['s']]
-    return f"For people who like {FNAME[p['f']].lower()} scents on the {like} side. Best for {when}, {seas}. {reach}"
+    return f"For people who like {lead}. Best for {when}, {seas}. {reach}"
 
 for p in data:
     if not p['id'].startswith('chanel-'):

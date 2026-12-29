@@ -140,6 +140,7 @@ def head(title, desc, path, extra=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name='impact-site-verification' value='98a6b2da-5109-4625-82bf-40c7389e37b3'>
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE_URL}{path}">
@@ -264,6 +265,7 @@ open(OUT + '/index.html', 'w', encoding='utf-8').write(idx)
 
 # perfume pages and search-landing pages
 exec(open(os.path.join(BUILD, 'seo_gen.py'), encoding='utf-8').read())
+exec(open(os.path.join(BUILD, 'social_gen.py'), encoding='utf-8').read())   # Pinterest images + X/Pinterest post files
 
 # about
 about = head('About My Perfume Guide', 'How the perfume finder works, where the notes come from, and how this site earns money.', 'about.html') + header('') + '</div></div>'
@@ -288,7 +290,8 @@ about += f"""<article class="prose">
 open(OUT + '/about.html', 'w', encoding='utf-8').write(about)
 
 # 404, robots, sitemap, nojekyll, README
-open(OUT + '/404.html', 'w', encoding='utf-8').write(head('Page not found · My Perfume Guide', 'This page does not exist.', '404.html') + header('') + '</div></div><article class="prose"><h1>Lost among the stars</h1><p>That page doesn\'t exist. <a href="index.html">Back to the finder</a>.</p></article>' + footer('') + '</body></html>')
+p404 = head('Page not found · My Perfume Guide', 'This page does not exist.', '404.html') + header('/') + '</div></div><article class="prose"><h1>Lost among the stars</h1><p>That page doesn\'t exist. <a href="/index.html">Back to the finder</a>.</p></article>' + footer('/') + '</body></html>'
+open(OUT + '/404.html', 'w', encoding='utf-8').write(p404.replace('href="assets/', 'href="/assets/'))   # served at any path, so links must start at the root
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n')
 urls = ['', 'about.html'] + URLS
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
