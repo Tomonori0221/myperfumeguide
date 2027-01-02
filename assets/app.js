@@ -58,7 +58,7 @@ const bottle=(p,css)=>{const s=SHAPES[hsh(p.n+p.b)%4],c=COL[p.f],id='g'+(BID++),
 return `<svg viewBox="0 0 120 170" aria-hidden="true" style="${css}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}"/></linearGradient><linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#8A6A3A"/><stop offset=".35" stop-color="#E9D3A4"/><stop offset=".6" stop-color="#C29A5C"/><stop offset="1" stop-color="#7A5A2E"/></linearGradient></defs><ellipse cx="60" cy="162" rx="44" ry="4.5" fill="#2B2320" opacity=".10"/><g fill="url(#${id})" stroke="#fff" stroke-opacity=".8" stroke-width="1.5">${s.body}</g><path d="${s.hl}" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" fill="#D9C7A6"/><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="3" fill="url(#${id}c)"/><rect x="44" y="106" width="32" height="18" rx="2" fill="#fff" opacity=".6"/></svg>`};
 // Real product images: set p.img to a licensed image URL (from the shop's affiliate product feed) and it replaces the drawn bottle.
 const pic=(p,css)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.b+' '+p.n)}" loading="lazy">`:bottle(p,css);
-const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom'};
+const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom',kierin:'Kierin NYC'};
 const link=p=>p.buy||`https://www.sephora.com/search?keyword=${encodeURIComponent(p.b+' '+p.n)}`;
 const join=a=>a.map(esc).join(', ');
 const pyramid=p=>(p.top.length&&p.base.length)?`<div class="pyr"><div><b>Top</b><span>${join(p.top)}</span></div><div><b>Heart</b><span>${join(p.mid)}</span></div><div><b>Base</b><span>${join(p.base)}</span></div></div>`:`<div class="pyr"><div><b>Key notes</b><span>${join(p.notes)}</span></div></div>`;
@@ -101,8 +101,9 @@ function drawR(){
  ${pyramid(t.p)}
  <div class="chips">${t.why.map(w=>`<em>✓ ${esc(w)}</em>`).join('')}</div>
  <a class="cta" href="${link(t.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[t.p.shop]}</a> ${t.p.pg?`<a class="more" href="${page(t.p)}" style="margin-left:14px">Full details →</a>`:''}
+ ${t.p.smp?`<p style="margin:12px 0 0"><a class="more" href="${esc(t.p.smp)}" target="_blank" rel="sponsored noopener">Or try the sample set first →</a></p>`:""}
  <p class="tip">Not sure yet? Look for a travel size or sample first. Perfume changes on skin over a few hours.</p>
- <p class="src">Notes: <a href="${esc(t.p.src)}" target="_blank" rel="noopener">Scento</a></p></div></div>
+ <p class="src">${t.p.src?`Notes: <a href="${esc(t.p.src)}" target="_blank" rel="noopener">Scento</a>`:`Notes: ${esc(t.p.b)}`} · Shop links are affiliate links: we may earn a commission.</p></div></div>
  <h2 style="font-size:32px;margin-top:8px">Also worth trying</h2>
  <div class="alts">${alts.map(r=>`<div class="alt"><div class="pic">${pic(r.p,'width:70px;height:96px')}</div><div><h3>${esc(r.p.n)}</h3><p class="brand" style="margin:4px 0 8px">${meta(r.p,a)}</p><p style="margin:0 0 8px;font-size:15px">${esc(r.p.d)}</p><p class="small" style="margin:0 0 10px">Notes: ${join(r.p.notes.slice(0,6))}</p><a class="go" href="${link(r.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[r.p.shop]} →</a> ${r.p.pg?`<a class="more" href="${page(r.p)}" style="margin-left:12px">Details</a>`:''}</div></div>`).join('')}</div>
  <div class="again"><a class="cta" href="#map" id="tomap">See it on the scent map</a><button class="ghost" id="restart">Start over</button><button class="ghost" id="edit">Change my last answer</button></div>`;

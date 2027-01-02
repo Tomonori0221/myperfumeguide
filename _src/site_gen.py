@@ -6,20 +6,23 @@ import html, json, math, os, re, shutil
 
 OUT = os.environ.get('SITE_OUT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # the site folder (parent of _src/)
 SITE_URL = 'https://myperfumeguide.com/'   # the site's real address
-# Affiliate links. Every perfume on the site is sold at one of these shops, both of which run affiliate programmes on Rakuten Advertising.
+# Affiliate links. Every perfume on the site is sold at one of these shops: Sephora and Nordstrom (Rakuten Advertising) or KIERIN NYC (Awin, see add_kierin.py).
 # After your Rakuten publisher account is approved for a shop, paste your publisher ID below. Leave it empty to link straight to the shop.
 RAKUTEN_ID = ''                    # your Rakuten publisher ID (the 'id=' value in your Rakuten links)
 SHOPS = {
     'sephora':   {'name': 'Sephora',   'mid': '2417', 'search': 'https://www.sephora.com/search?keyword={q}'},    # check the mid in your Rakuten dashboard
     'nordstrom': {'name': 'Nordstrom', 'mid': '1237', 'search': 'https://www.nordstrom.com/sr?keyword={q}'},
 }
+AWIN_ID = '3205652'               # your Awin publisher ID
+AWIN_SHOPS = {'kierin': {'name': 'Kierin NYC', 'mid': '90239', 'sample': 'https://kierin-nyc.com/products/discovery-perfume-sample-set-of-6'}}   # approved Awin advertisers
+SHOPS.update(AWIN_SHOPS)
 TAG = ''
 BUILD = os.path.dirname(os.path.abspath(__file__))
 
 e = lambda s: html.escape(str(s), quote=True)
 data = json.load(open(os.path.join(BUILD, 'perfumes.json')))
 KEEP = ['shop','id','n','b','c','f','t','mx','my','wx','wy','s','p','se','tod','top','mid','base','notes','d','src','img']
-data = [{k: p[k] for k in KEEP} for p in data]
+data = [{**{k: p[k] for k in KEEP}, **({'url': p['url']} if p.get('url') else {})} for p in data]
 for p in data:
     p['sim'] = [q['id'] for q in sorted((q for q in data if q['id'] != p['id'] and q['f'] == p['f']),
                 key=lambda q: math.hypot(q['mx']-p['mx'], q['my']-p['my']))[:4]]
@@ -34,9 +37,13 @@ FN = {'floral': 'Floral', 'amber': 'Amber (Oriental)', 'woody': 'Woody', 'aromat
 AXES = json.load(open(os.path.join(BUILD, 'axes.json')))
 FONTS = ''  # fonts are self-hosted in assets/fonts (SIL OFL)
 
+def awin(mid, url, ref):
+    from urllib.parse import quote
+    return f"https://www.awin1.com/cread.php?awinmid={mid}&awinaffid={AWIN_ID}&clickref={quote(ref)}&ued={quote(url, safe='')}"
 def buy_url(p, extra=''):
     from urllib.parse import quote, quote_plus
     sh = SHOPS[p['shop']]
+    if p['shop'] in AWIN_SHOPS: return awin(sh['mid'], p['url'], p['id'])
     url = sh['search'].format(q=quote_plus(p['b'] + ' ' + p['n'] + extra))
     if RAKUTEN_ID:
         url = f"https://click.linksynergy.com/deeplink?id={RAKUTEN_ID}&mid={sh['mid']}&murl={quote(url, safe='')}"
@@ -44,6 +51,8 @@ def buy_url(p, extra=''):
 amazon = buy_url
 for p in data:
     p['buy'] = buy_url(p)
+    if p['shop'] in AWIN_SHOPS: p['smp'] = awin(SHOPS[p['shop']]['mid'], SHOPS[p['shop']]['sample'], p['id'] + '-set')
+    p.pop('url', None)
 exec(open(os.path.join(BUILD, 'enrich.py'), encoding='utf-8').read())
 
 # ---------- CSS ----------
@@ -159,8 +168,8 @@ def header(root, home=False):
 <header><a class="logo" href="{root}index.html">My Perfume Guide</a><nav class="tabs" aria-label="Site">{''.join(f'<a href="{h}">{n}</a>' for n,h in nav)}</nav></header>"""
 
 def footer(root):
-    return f"""<footer><p style="margin:0;max-width:640px">Links to Sephora and Nordstrom are affiliate links: we may earn a commission if you buy, at no extra cost to you. Skin chemistry varies, so try a sample when you can. Price ranges are rough guides, not current prices. <a href="{root}about.html">About this site</a></p>
-<p style="margin:0;max-width:420px">Notes: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a> (CC BY 4.0) and, for Chanel, chanel.com. Descriptions, map positions and price ranges are ours.</p></footer>"""
+    return f"""<footer><p style="margin:0;max-width:640px">Links to Sephora, Nordstrom and Kierin NYC are affiliate links: we may earn a commission if you buy, at no extra cost to you. Skin chemistry varies, so try a sample when you can. Price ranges are rough guides, not current prices. <a href="{root}about.html">About this site</a></p>
+<p style="margin:0;max-width:420px">Notes: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a> (CC BY 4.0) and, for Chanel and Kierin NYC, the brands' own sites. Descriptions, map positions and price ranges are ours.</p></footer>"""
 
 BSH = [((46,20,28,26),(52,44,16,10),'<rect x="20" y="54" width="80" height="104" rx="12"/>','M30 66 V146'),
  ((48,30,24,22),(53,50,14,10),'<circle cx="60" cy="110" r="48"/>','M28 92 A36 36 0 0 1 48 70'),
@@ -245,6 +254,7 @@ js = js.replace("""<a class="cta" href="${link(t.p)}" target="_blank" rel="spons
                 """<a class="cta" href="${link(t.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[t.p.shop]}</a> ${t.p.pg?`<a class="more" href="${page(t.p)}" style="margin-left:14px">Full details →</a>`:''}""")
 js = js.replace("""<a class="go" href="${link(r.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[r.p.shop]} →</a></div></div>`).join('')}</div>""",
                 """<a class="go" href="${link(r.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[r.p.shop]} →</a> ${r.p.pg?`<a class="more" href="${page(r.p)}" style="margin-left:12px">Details</a>`:''}</div></div>`).join('')}</div>""")
+js = js.replace(' <p class="tip">Not sure yet?', ' ${t.p.smp?`<p style="margin:12px 0 0"><a class="more" href="${esc(t.p.smp)}" target="_blank" rel="sponsored noopener">Or try the sample set first →</a></p>`:""}\n <p class="tip">Not sure yet?')
 # map card: details link
 js = js.replace("""<a class="go" href="${link(p)}" target="_blank" rel="sponsored noopener">Check price →</a> <span class="src" style="margin-left:12px">Notes: <a href="${esc(p.src)}" target="_blank" rel="noopener">Scento</a></span>`;el.querySelector""",
                 """${p.pg?`<a class="go" href="${page(p)}">Full details →</a> `:''}<a class="go" href="${link(p)}" target="_blank" rel="sponsored noopener" style="margin-left:${p.pg?12:0}px">Check price</a>`;el.querySelector""")
@@ -293,7 +303,8 @@ open(OUT + '/index.html', 'w', encoding='utf-8').write(idx)
 
 # perfume pages and search-landing pages
 exec(open(os.path.join(BUILD, 'seo_gen.py'), encoding='utf-8').read())
-exec(open(os.path.join(BUILD, 'social_gen.py'), encoding='utf-8').read())   # Pinterest images + X/Pinterest post files
+if not os.environ.get('SKIP_SOCIAL'):   # set SKIP_SOCIAL=1 to rebuild pages only and keep the pins already in use
+    exec(open(os.path.join(BUILD, 'social_gen.py'), encoding='utf-8').read())   # Pinterest images + X/Pinterest post files
 
 # about
 about = head('About My Perfume Guide', 'How the perfume finder works, where the notes come from, and how this site earns money.', 'about.html') + header('') + '</div></div>'
@@ -304,9 +315,9 @@ about += f"""<article class="prose">
 <p>Every perfume belongs to one of eight families: floral, amber (often called oriental), woody, aromatic, citrus, aquatic, green and fruity. On the overview wheel, families that smell alike sit next to each other, and lighter perfumes sit nearer the centre.</p>
 <p>Each family then has its own map with two scales that matter inside it. Floral runs from rose to white flowers and from clean to sweet; amber runs from vanilla to spice and from soft to smoky; and so on. Your first answer picks the family, the next two pick a spot on its map, and we then favour perfumes that suit the time of day you chose and fit your budget.</p>
 <h2>Where the notes come from</h2>
-<p>Top, heart and base notes and fragrance families come from the <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a>, published under CC BY 4.0. Scento sources notes from the perfume houses' own pages and authorized retailers. Chanel notes come from chanel.com. Descriptions, positions on our map and price ranges are our own.</p>
+<p>Top, heart and base notes and fragrance families come from the <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a>, published under CC BY 4.0. Scento sources notes from the perfume houses' own pages and authorized retailers. Chanel and Kierin NYC notes come from the brands' own sites. Descriptions, positions on our map and price ranges are our own.</p>
 <h2>How this site earns money</h2>
-<p>We only list perfumes sold at Sephora or Nordstrom, and every price link goes to one of them. These are affiliate links: we may earn a commission if you buy, at no extra cost to you. No brand pays to be included, and commissions never decide a perfume's position or match.</p>
+<p>We only list perfumes sold at Sephora, Nordstrom or Kierin NYC's own store, and every price link goes to one of them. These are affiliate links: we may earn a commission if you buy, at no extra cost to you. No brand pays to be included, and commissions never decide a perfume's position or match.</p>
 <h2>Who makes this</h2>
 <p>My Perfume Guide is made in Japan by a perfume lover who also blends his own fragrances at home. Keeping notes on every material and how it behaves on skin is what led to the idea of a map: perfumes that sit close together really do smell alike, and the two scales inside each family describe what you notice first when you smell them.</p>
 <h2>Embed the star map</h2>

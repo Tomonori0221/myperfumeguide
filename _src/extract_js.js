@@ -49,7 +49,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const bottle=(p,css)=>`<svg viewBox="0 0 120 170" aria-hidden="true" style="${css}"><rect x="16" y="46" width="88" height="118" rx="4" fill="${COL[p.f]}" opacity=".75"/><rect x="24" y="54" width="8" height="102" fill="#fff" opacity=".25"/><rect x="42" y="14" width="36" height="34" fill="#C9A96E"/><rect x="34" y="104" width="52" height="1.5" fill="#fff" opacity=".8"/><circle cx="92" cy="60" r="6" fill="${TC[p.t]}"/></svg>`;
 // Real product images: set p.img to a licensed image URL (from the shop's affiliate product feed) and it replaces the drawn bottle.
 const pic=(p,css)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.b+' '+p.n)}" loading="lazy">`:bottle(p,css);
-const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom'};
+const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom',kierin:'Kierin NYC'};
 const link=p=>p.buy||`https://www.sephora.com/search?keyword=${encodeURIComponent(p.b+' '+p.n)}`;
 const join=a=>a.map(esc).join(', ');
 const pyramid=p=>(p.top.length&&p.base.length)?`<div class="pyr"><div><b>Top</b><span>${join(p.top)}</span></div><div><b>Heart</b><span>${join(p.mid)}</span></div><div><b>Base</b><span>${join(p.base)}</span></div></div>`:`<div class="pyr"><div><b>Key notes</b><span>${join(p.notes)}</span></div></div>`;
@@ -93,7 +93,7 @@ function drawR(){
  <div class="chips">${t.why.map(w=>`<em>✓ ${esc(w)}</em>`).join('')}</div>
  <a class="cta" href="${link(t.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[t.p.shop]}</a>
  <p class="tip">Not sure yet? Look for a travel size or sample first. Perfume changes on skin over a few hours.</p>
- <p class="src">Notes: <a href="${esc(t.p.src)}" target="_blank" rel="noopener">Scento</a></p></div></div>
+ <p class="src">${t.p.src?`Notes: <a href="${esc(t.p.src)}" target="_blank" rel="noopener">Scento</a>`:`Notes: ${esc(t.p.b)}`} · Shop links are affiliate links: we may earn a commission.</p></div></div>
  <h2 style="font-size:32px;margin-top:8px">Also worth trying</h2>
  <div class="alts">${alts.map(r=>`<div class="alt"><div class="pic">${pic(r.p,'width:70px;height:96px')}</div><div><h3>${esc(r.p.n)}</h3><p class="brand" style="margin:4px 0 8px">${meta(r.p,a)}</p><p style="margin:0 0 8px;font-size:15px">${esc(r.p.d)}</p><p class="small" style="margin:0 0 10px">Notes: ${join(r.p.notes.slice(0,6))}</p><a class="go" href="${link(r.p)}" target="_blank" rel="sponsored noopener">Check price at ${SHOPN[r.p.shop]} →</a></div></div>`).join('')}</div>
  <div class="again"><a class="cta" href="#map" id="tomap">See it on the scent map</a><button class="ghost" id="restart">Start over</button><button class="ghost" id="edit">Change my last answer</button></div>`;
