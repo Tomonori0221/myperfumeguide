@@ -1,6 +1,6 @@
 # My Perfume Guide
 
-Static perfume-finder site: a 5-question finder, a star map of 176 perfumes, a searchable list and one page per perfume.
+Static perfume-finder site: a 5-question finder, a star map of 185 perfumes, a searchable list and one page per perfume.
 
 ## Publish on GitHub Pages (free)
 1. Create a new GitHub repository (e.g. `myperfumeguide`) and upload everything in this folder (the `CNAME` file included).

@@ -49,7 +49,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const bottle=(p,css)=>`<svg viewBox="0 0 120 170" aria-hidden="true" style="${css}"><rect x="16" y="46" width="88" height="118" rx="4" fill="${COL[p.f]}" opacity=".75"/><rect x="24" y="54" width="8" height="102" fill="#fff" opacity=".25"/><rect x="42" y="14" width="36" height="34" fill="#C9A96E"/><rect x="34" y="104" width="52" height="1.5" fill="#fff" opacity=".8"/><circle cx="92" cy="60" r="6" fill="${TC[p.t]}"/></svg>`;
 // Real product images: set p.img to a licensed image URL (from the shop's affiliate product feed) and it replaces the drawn bottle.
 const pic=(p,css)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.b+' '+p.n)}" loading="lazy">`:bottle(p,css);
-const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom',kierin:'Kierin NYC'};
+const SHOPN={sephora:'Sephora',nordstrom:'Nordstrom',kierin:'Kierin NYC',future:'Future Society'};
 const link=p=>p.buy||`https://www.sephora.com/search?keyword=${encodeURIComponent(p.b+' '+p.n)}`;
 const join=a=>a.map(esc).join(', ');
 const pyramid=p=>(p.top.length&&p.base.length)?`<div class="pyr"><div><b>Top</b><span>${join(p.top)}</span></div><div><b>Heart</b><span>${join(p.mid)}</span></div><div><b>Base</b><span>${join(p.base)}</span></div></div>`:`<div class="pyr"><div><b>Key notes</b><span>${join(p.notes)}</span></div></div>`;

@@ -47,7 +47,7 @@ def suits(p):
     return f"For people who like {lead}. Best for {when}, {seas}. {reach}"
 
 for p in data:
-    if p['shop'] == 'kierin': pass   # own description already in perfumes.json
+    if p['shop'] in ('kierin', 'future'): pass   # own description already in perfumes.json
     elif not p['id'].startswith('chanel-'):
         p['d'] = HAND.get(p['id']) or auto_desc(p)
     elif p['id'] in HAND:

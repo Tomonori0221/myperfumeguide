@@ -6,7 +6,7 @@ import html, json, math, os, re, shutil
 
 OUT = os.environ.get('SITE_OUT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # the site folder (parent of _src/)
 SITE_URL = 'https://myperfumeguide.com/'   # the site's real address
-# Affiliate links. Every perfume on the site is sold at one of these shops: Sephora and Nordstrom (Rakuten Advertising) or KIERIN NYC (Awin, see add_kierin.py).
+# Affiliate links. Every perfume on the site is sold at one of these shops: Sephora and Nordstrom (Rakuten Advertising) or, through Awin, KIERIN NYC (add_kierin.py) and Future Society (add_future_society.py).
 # After your Rakuten publisher account is approved for a shop, paste your publisher ID below. Leave it empty to link straight to the shop.
 RAKUTEN_ID = ''                    # your Rakuten publisher ID (the 'id=' value in your Rakuten links)
 SHOPS = {
@@ -14,7 +14,9 @@ SHOPS = {
     'nordstrom': {'name': 'Nordstrom', 'mid': '1237', 'search': 'https://www.nordstrom.com/sr?keyword={q}'},
 }
 AWIN_ID = '3205652'               # your Awin publisher ID
-AWIN_SHOPS = {'kierin': {'name': 'Kierin NYC', 'mid': '90239', 'sample': 'https://kierin-nyc.com/products/discovery-perfume-sample-set-of-6'}}   # approved Awin advertisers
+AWIN_SHOPS = {'kierin': {'name': 'Kierin NYC', 'mid': '90239', 'sample': 'https://kierin-nyc.com/products/discovery-perfume-sample-set-of-6'},
+              'future': {'name': 'Future Society', 'mid': '125890', 'sample': 'https://wearefuturesociety.com/products/discovery-set-01',
+                         'in_sample': ['solar-canopy', 'wandering-rain', 'cloud-reverie', 'floating-forest', 'haunted-rose']}}   # the set holds only these five   # approved Awin advertisers
 SHOPS.update(AWIN_SHOPS)
 TAG = ''
 BUILD = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +53,7 @@ def buy_url(p, extra=''):
 amazon = buy_url
 for p in data:
     p['buy'] = buy_url(p)
-    if p['shop'] in AWIN_SHOPS: p['smp'] = awin(SHOPS[p['shop']]['mid'], SHOPS[p['shop']]['sample'], p['id'] + '-set')
+    if p['shop'] in AWIN_SHOPS and p['id'].split('-', 1)[1] in SHOPS[p['shop']].get('in_sample', [p['id'].split('-', 1)[1]]): p['smp'] = awin(SHOPS[p['shop']]['mid'], SHOPS[p['shop']]['sample'], p['id'] + '-set')
     p.pop('url', None)
 exec(open(os.path.join(BUILD, 'enrich.py'), encoding='utf-8').read())
 
@@ -168,8 +170,8 @@ def header(root, home=False):
 <header><a class="logo" href="{root}index.html">My Perfume Guide</a><nav class="tabs" aria-label="Site">{''.join(f'<a href="{h}">{n}</a>' for n,h in nav)}</nav></header>"""
 
 def footer(root):
-    return f"""<footer><p style="margin:0;max-width:640px">Links to Sephora, Nordstrom and Kierin NYC are affiliate links: we may earn a commission if you buy, at no extra cost to you. Skin chemistry varies, so try a sample when you can. Price ranges are rough guides, not current prices. <a href="{root}about.html">About this site</a></p>
-<p style="margin:0;max-width:420px">Notes: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a> (CC BY 4.0) and, for Chanel and Kierin NYC, the brands' own sites. Descriptions, map positions and price ranges are ours.</p></footer>"""
+    return f"""<footer><p style="margin:0;max-width:640px">Links to Sephora, Nordstrom, Kierin NYC and Future Society are affiliate links: we may earn a commission if you buy, at no extra cost to you. Skin chemistry varies, so try a sample when you can. Price ranges are rough guides, not current prices. <a href="{root}about.html">About this site</a></p>
+<p style="margin:0;max-width:420px">Notes: <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a> (CC BY 4.0) and, for Chanel, Kierin NYC and Future Society, the brands' own sites. Descriptions, map positions and price ranges are ours.</p></footer>"""
 
 BSH = [((46,20,28,26),(52,44,16,10),'<rect x="20" y="54" width="80" height="104" rx="12"/>','M30 66 V146'),
  ((48,30,24,22),(53,50,14,10),'<circle cx="60" cy="110" r="48"/>','M28 92 A36 36 0 0 1 48 70'),
@@ -315,9 +317,9 @@ about += f"""<article class="prose">
 <p>Every perfume belongs to one of eight families: floral, amber (often called oriental), woody, aromatic, citrus, aquatic, green and fruity. On the overview wheel, families that smell alike sit next to each other, and lighter perfumes sit nearer the centre.</p>
 <p>Each family then has its own map with two scales that matter inside it. Floral runs from rose to white flowers and from clean to sweet; amber runs from vanilla to spice and from soft to smoky; and so on. Your first answer picks the family, the next two pick a spot on its map, and we then favour perfumes that suit the time of day you chose and fit your budget.</p>
 <h2>Where the notes come from</h2>
-<p>Top, heart and base notes and fragrance families come from the <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a>, published under CC BY 4.0. Scento sources notes from the perfume houses' own pages and authorized retailers. Chanel and Kierin NYC notes come from the brands' own sites. Descriptions, positions on our map and price ranges are our own.</p>
+<p>Top, heart and base notes and fragrance families come from the <a href="https://www.scento.com/perfume-database" target="_blank" rel="noopener">Scento perfume database</a>, published under CC BY 4.0. Scento sources notes from the perfume houses' own pages and authorized retailers. Chanel, Kierin NYC and Future Society notes come from the brands' own sites. Descriptions, positions on our map and price ranges are our own.</p>
 <h2>How this site earns money</h2>
-<p>We only list perfumes sold at Sephora, Nordstrom or Kierin NYC's own store, and every price link goes to one of them. These are affiliate links: we may earn a commission if you buy, at no extra cost to you. No brand pays to be included, and commissions never decide a perfume's position or match.</p>
+<p>We only list perfumes sold at Sephora, Nordstrom, or the Kierin NYC and Future Society stores, and every price link goes to one of them. These are affiliate links: we may earn a commission if you buy, at no extra cost to you. No brand pays to be included, and commissions never decide a perfume's position or match.</p>
 <h2>Who makes this</h2>
 <p>My Perfume Guide is made in Japan by a perfume lover who also blends his own fragrances at home. Keeping notes on every material and how it behaves on skin is what led to the idea of a map: perfumes that sit close together really do smell alike, and the two scales inside each family describe what you notice first when you smell them.</p>
 <h2>Embed the star map</h2>
